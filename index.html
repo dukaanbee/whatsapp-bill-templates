@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhatsApp message maker for shops</title>
+<meta name="description" content="Fill in a name and amount and open WhatsApp with a ready bill, reminder or order message.">
+<style>*{box-sizing:border-box}body{margin:0;background:#F6F4F1;color:#1B1613;font:17px/1.5 system-ui,"Noto Sans Devanagari",sans-serif}main{max-width:720px;margin:0 auto;padding:32px 18px 60px}h1{font-size:30px;line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}h2{font-size:20px;margin:30px 0 8px}p{margin:6px 0}.card{background:#fff;border:1px solid #E6E0DA;border-radius:14px;padding:18px;margin-top:18px}label{display:block;font-weight:600;margin:12px 0 4px}input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1px solid #B9B0A8;border-radius:9px;background:#fff;color:inherit}button{font:inherit;font-weight:700;background:#B84A05;color:#fff;border:0;border-radius:9px;padding:12px 18px;margin-top:14px;cursor:pointer}:focus-visible{outline:3px solid #FFA040;outline-offset:2px}.row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.out{font-size:22px;font-weight:700}.note{color:#5C544E;font-size:15px}.err{color:#B3261E;font-weight:600}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 4px;border-top:1px solid #E6E0DA}td:last-child,th:last-child{text-align:right}a{color:#A84304}@media(max-width:480px){.row{grid-template-columns:1fr}}@media print{.no-print{display:none!important}body{background:#fff}main{padding:0;max-width:none}}</style>
+</head>
+<body>
+<main>
+<h1>WhatsApp message maker</h1>
+<p>Pick a message, fill in the details and open WhatsApp. You press send yourself.</p>
+<form class="card" id="f"><div class="row"><div><label for="k">Message</label><select id="k"></select></div><div><label for="l">Language</label><select id="l"><option value="hg">Hinglish</option><option value="hi">हिन्दी</option><option value="en">English</option></select></div>
+<div><label for="n">Customer’s name</label><input id="n" value="Ravi"></div><div><label for="a">Amount (₹)</label><input id="a" inputmode="decimal" value="300"></div><div><label for="s">Shop name</label><input id="s" value="Sharma Kirana Store"></div><div><label for="p">Customer’s mobile (10 digits)</label><input id="p" inputmode="tel" maxlength="10"></div></div>
+<label for="o">Message, change it if you like</label><textarea id="o" rows="5"></textarea><button>Open WhatsApp</button> <span class="err" id="err" role="alert"></span></form>
+<p class="note no-print">Made by the team behind <a href="https://www.dukaanbee.com/">DukaanBee</a>, a billing app for kirana shops.</p>
+</main>
+<script>
+const T = {
+  bill: ['Bill', { hg: 'Namaste {name} ji, aapka bill ₹{amount} ka hai. Kharidari ke liye dhanyavaad! {shop}', hi: 'नमस्ते {name} जी, आपका बिल ₹{amount} का है। खरीदारी के लिए धन्यवाद! {shop}', en: 'Hello {name}, your bill is ₹{amount}. Thank you for shopping with us! {shop}' }],
+  remind: ['Udhaar reminder', { hg: 'Namaste {name} ji, {shop} par aapke ₹{amount} baaki hain. Jab suvidha ho, bhej dijiye. Dhanyavaad.', hi: 'नमस्ते {name} जी, {shop} पर आपके ₹{amount} बाकी हैं। जब सुविधा हो, भेज दीजिए। धन्यवाद।', en: 'Hello {name}, ₹{amount} is pending at {shop}. Please send it when convenient. Thank you.' }],
+  paid: ['Payment received', { hg: 'Namaste {name} ji, ₹{amount} mil gaye. Dhanyavaad! {shop}', hi: 'नमस्ते {name} जी, ₹{amount} मिल गए। धन्यवाद! {shop}', en: 'Hello {name}, we received ₹{amount}. Thank you! {shop}' }],
+  ready: ['Order ready', { hg: 'Namaste {name} ji, aapka order taiyaar hai. Total ₹{amount}. {shop}', hi: 'नमस्ते {name} जी, आपका ऑर्डर तैयार है। कुल ₹{amount}। {shop}', en: 'Hello {name}, your order is ready. Total ₹{amount}. {shop}' }],
+};
+const $ = (id) => document.getElementById(id);
+$('k').innerHTML = Object.entries(T).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join('');
+const fill = () => { const v = { name: $('n').value.trim(), amount: $('a').value.trim(), shop: $('s').value.trim() }; $('o').value = T[$('k').value][1][$('l').value].replace(/\{(\w+)\}/g, (_, x) => v[x]); };
+['k', 'l', 'n', 'a', 's'].forEach((i) => { $(i).oninput = fill; }); fill();
+$('f').onsubmit = (e) => {
+  e.preventDefault(); const p = $('p').value.replace(/\D/g, '');
+  if (!/^[6-9]\d{9}$/.test(p)) { $('err').textContent = 'Type a 10-digit mobile number.'; return; }
+  $('err').textContent = ''; open(`https://wa.me/91${p}?text=${encodeURIComponent($('o').value)}`, '_blank', 'noopener');
+};
+</script>
+</body>
+</html>
